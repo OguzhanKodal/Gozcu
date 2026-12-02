@@ -67,6 +67,19 @@ Remove-NetFirewallRule -DisplayName "Gozcu LHM (disariya kapali)" -ErrorAction S
 New-NetFirewallRule -DisplayName "Gozcu LHM (disariya kapali)" -Direction Inbound -Protocol TCP -LocalPort 8085 `
   -Action Block -Profile Any | Out-Null
 
+# OpenRGB kuruluysa ışıklar Mac'teki Gözcü'den yönetilsin. OpenRGB hizmeti yalnız 127.0.0.1:6742'yi
+# dinler ve parolası yoktur; 6743 yalnız Tailscale ağına açılıp 127.0.0.1:6742'ye yönlendirilir.
+if ((Get-Service OpenRGB -ErrorAction SilentlyContinue) -or (Test-Path "C:\Program Files\OpenRGB\OpenRGB.exe")) {
+  Set-Service iphlpsvc -StartupType Automatic
+  Start-Service iphlpsvc -ErrorAction SilentlyContinue
+  netsh interface portproxy delete v4tov4 listenport=6743 listenaddress=0.0.0.0 2>$null | Out-Null
+  netsh interface portproxy add v4tov4 listenport=6743 listenaddress=0.0.0.0 connectport=6742 connectaddress=127.0.0.1 | Out-Null
+  Remove-NetFirewallRule -DisplayName "OpenRGB (yalniz Tailscale)" -ErrorAction SilentlyContinue
+  New-NetFirewallRule -DisplayName "OpenRGB (yalniz Tailscale)" -Direction Inbound -Protocol TCP -LocalPort 6743 `
+    -RemoteAddress 100.64.0.0/10 -Action Allow -Profile Any | Out-Null
+  Write-Host "OpenRGB bulundu: ışıklar Gözcü'den yönetilebilir (port 6743, yalnız Tailscale)."
+}
+
 Start-Sleep 4
 netstat -ano | findstr ":7420" | findstr LISTENING
 netstat -ano | findstr ":8085" | findstr LISTENING

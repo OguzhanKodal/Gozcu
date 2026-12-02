@@ -156,6 +156,7 @@ struct MachineDetail: View {
                         hardware(s)
                         powerAndActions(s)
                     }
+                    LightsCard(m: m)
                     processes(s)
                     if !s.notes.isEmpty {
                         ForEach(s.notes, id: \.self) { Label($0, systemImage: "info.circle").font(.caption).foregroundStyle(.secondary) }
@@ -393,3 +394,4 @@ struct HistoryChart: View {
         .frame(height: 180)
     }
 }
+

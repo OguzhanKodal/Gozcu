@@ -89,6 +89,44 @@ struct GuardView: Codable {
     var graceSecs: Int = 180
 }
 
+/// OpenRGB'nin gördüğü bir ışıklı aygıt (bkz. OpenRGB.swift).
+struct RgbDevice: Hashable, Identifiable {
+    var id: String { name }
+    var index: Int
+    var name: String
+    var kind: Int
+    var effects: [String]
+    var mode: String
+    var effect: String?
+    var color: String?
+    var leds: Int
+
+    var kindName: String {
+        switch kind {
+        case 0: return "Anakart · kasa ışıkları"
+        case 1: return "RAM"
+        case 2: return "Ekran kartı"
+        case 3: return "Soğutucu"
+        case 4: return "Işık şeridi"
+        case 5: return "Klavye"
+        case 6: return "Fare"
+        case 7: return "Fare altlığı"
+        case 8: return "Kulaklık"
+        default: return "Aygıt"
+        }
+    }
+
+    var icon: String {
+        switch kind {
+        case 5: return "keyboard"
+        case 6: return "computermouse"
+        case 2: return "rectangle.3.group"
+        case 1: return "memorychip"
+        default: return "fan"
+        }
+    }
+}
+
 /// Uygulama ayarındaki bir makine.
 struct MachineConfig: Codable, Identifiable, Hashable {
     var id: String { name }
